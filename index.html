@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>EGG</title>
+    <meta name="color-scheme" content="dark" />
+    <style>
+      :root{
+        --bg:#000000;
+        --panel:#111111;
+        --panel2:#0a0a0a;
+        --text:#ffffff;
+        --muted:rgba(255,255,255,.78);
+        --faint:rgba(255,255,255,.55);
+        --border:#222222;
+        --shadow: 0 18px 50px rgba(0,0,0,.55);
+        --accent:#ffffff;
+        --accentText:#000000;
+        --riskSafe:#ffffff;
+        --riskMed:#cfcfcf;
+        --riskHigh:#666666;
+        --link:#ffffff;
+        --chip:rgba(255,255,255,.06);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      }
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0;
+        font-family:var(--sans);
+        background: var(--bg);
+        color:var(--text);
+      }
+      a{color:var(--link); text-decoration:none}
+      a:hover{text-decoration:underline}
+      .wrap{
+        max-width:1100px;
+        margin:0 auto;
+        padding:28px 16px 44px;
+      }
+      header{
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:14px;
+        margin-bottom:18px;
+      }
+      .brand{
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+      }
+      .title{
+        display:flex;
+        align-items:center;
+        gap:10px;
+        font-weight:800;
+        letter-spacing:.42em;
+        font-size:18px;
+      }
+      .subtitle{color:var(--muted); font-size:13px; line-height:1.25}
+      .pill{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding:8px 10px;
+        border:1px solid var(--border);
+        background:#000000;
+        border-radius:999px;
+        box-shadow: 0 1px 0 rgba(255,255,255,.08) inset;
+        color:var(--muted);
+        font-size:12px;
+        white-space:nowrap;
+      }
+      .pill code{font-family:var(--mono); color:var(--text)}
+      .card{
+        background: var(--panel2);
+        border:1px solid var(--border);
+        border-radius:16px;
+        box-shadow: var(--shadow);
+        overflow:hidden;
+      }
+      .search{
+        padding:16px;
+      }
+      form{
+        display:flex;
+        gap:10px;
+        align-items:center;
+      }
+      .field{
+        flex:1;
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+      }
+      label{
+        color:var(--muted);
+        font-size:12px;
+      }
+      .inputRow{
+        display:flex;
+        gap:10px;
+        align-items:center;
+      }
+      input[type="text"]{
+        width:100%;
+        padding:12px 12px;
+        border-radius:12px;
+        border:1px solid var(--border);
+        background: #000000;
+        color:var(--text);
+        outline:none;
+        box-shadow: none;
+        font-size:14px;
+      }
+      input[type="text"]:focus{
+        border-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(255,255,255,.12);
+      }
+      button{
+        padding:12px 14px;
+        border-radius:12px;
+        border:1px solid #ffffff;
+        background: var(--accent);
+        color: var(--accentText);
+        font-weight:800;
+        letter-spacing:.2px;
+        cursor:pointer;
+        transition: transform .08s ease, filter .18s ease;
+        box-shadow: none;
+        min-width:120px;
+      }
+      button:disabled{
+        opacity:.55;
+        cursor:not-allowed;
+        filter:saturate(.6);
+      }
+      button:active{transform: translateY(1px)}
+      .hintRow{
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        margin-top:10px;
+        color:var(--faint);
+        font-size:12px;
+      }
+      .chip{
+        display:inline-flex;
+        align-items:center;
+        gap:6px;
+        padding:7px 10px;
+        border-radius:999px;
+        background: var(--chip);
+        border:1px solid rgba(255,255,255,.08);
+      }
+      .chip code{font-family:var(--mono); color:var(--muted)}
+
+      .content{
+        padding:16px;
+        display:grid;
+        grid-template-columns: 1.2fr .8fr;
+        gap:14px;
+      }
+      .grid{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:14px;
+      }
+      .panel{
+        background: var(--panel);
+        border:1px solid var(--border);
+        border-radius:14px;
+        padding:14px;
+      }
+      .panel h3{
+        margin:0 0 10px 0;
+        font-size:13px;
+        color:var(--muted);
+        letter-spacing:.25px;
+        text-transform:uppercase;
+      }
+      .kvs{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap:10px;
+      }
+      .kv{
+        padding:10px;
+        border-radius:12px;
+        background: #000000;
+        border:1px solid var(--border);
+      }
+      .kv .k{color:var(--faint); font-size:12px}
+      .kv .v{margin-top:6px; font-weight:800; font-size:15px}
+      .kv .v.small{font-size:13px; font-weight:700; color:var(--text)}
+      .row{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+      }
+      .mono{font-family:var(--mono)}
+      .muted{color:var(--muted)}
+      .faint{color:var(--faint)}
+      .sep{height:1px;background:var(--border); margin:12px 0}
+
+      .statusRow{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+      }
+      .badge{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding:8px 10px;
+        border-radius:999px;
+        border:1px solid var(--border);
+        background: #000000;
+        font-size:12px;
+        color:var(--muted);
+        white-space:nowrap;
+      }
+      .dot{
+        width:8px;height:8px;border-radius:50%;
+        background: rgba(255,255,255,.55);
+        box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+      }
+      .dot.ok{background: var(--riskSafe); box-shadow: 0 0 0 3px rgba(255,255,255,.12)}
+      .dot.warn{background: var(--riskMed); box-shadow: 0 0 0 3px rgba(255,255,255,.10)}
+      .dot.bad{background: var(--riskHigh); box-shadow: 0 0 0 3px rgba(255,255,255,.08)}
+
+      .holders{
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+      }
+      .holder{
+        display:grid;
+        grid-template-columns: 1fr auto;
+        gap:10px;
+        align-items:center;
+        padding:10px;
+        border-radius:12px;
+        background: #000000;
+        border:1px solid var(--border);
+      }
+      .holderTop{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        margin-bottom:8px;
+      }
+      .holderAddr{
+        font-family:var(--mono);
+        font-size:12px;
+        color:var(--muted);
+      }
+      .holderPct{
+        font-weight:800;
+        font-size:12px;
+        color:var(--text);
+      }
+      .bar{
+        height:8px;
+        border-radius:999px;
+        background: #0a0a0a;
+        border:1px solid var(--border);
+        overflow:hidden;
+      }
+      .bar > i{
+        display:block;
+        height:100%;
+        width:0%;
+        background: #ffffff;
+        border-radius:999px;
+      }
+
+      .flags{
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+      }
+      .flag{
+        padding:8px 10px;
+        border-radius:999px;
+        background: #000000;
+        border:1px solid var(--border);
+        color:var(--muted);
+        font-size:12px;
+      }
+
+      .txs{
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+      }
+      .tx{
+        display:grid;
+        grid-template-columns: 1fr auto;
+        gap:10px;
+        align-items:center;
+        padding:10px;
+        border-radius:12px;
+        background: #000000;
+        border:1px solid var(--border);
+      }
+      .txLeft{
+        display:flex;
+        flex-direction:column;
+        gap:4px;
+        min-width:0;
+      }
+      .txWallet{
+        font-family:var(--mono);
+        font-size:12px;
+        color:var(--muted);
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+      }
+      .txMeta{
+        font-size:12px;
+        color:var(--faint);
+      }
+      .txRight{
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+        align-items:flex-end;
+      }
+      .txType{
+        font-size:11px;
+        font-weight:900;
+        letter-spacing:.35px;
+        text-transform:uppercase;
+        padding:6px 9px;
+        border-radius:999px;
+        border:1px solid var(--border);
+      }
+      .txType.buy{background: #ffffff; color:#000000; border-color:#ffffff}
+      .txType.sell{background: #1a1a1a; color:#ffffff; border-color:var(--border)}
+      .txAmt{font-weight:900}
+
+      .error{
+        margin-top:12px;
+        padding:12px 12px;
+        border-radius:14px;
+        border:1px solid #333333;
+        background: #0a0a0a;
+        color: #ffffff;
+        display:none;
+      }
+      .loading{
+        display:none;
+        margin-top:12px;
+        gap:10px;
+        align-items:center;
+        color:var(--muted);
+        font-size:13px;
+      }
+      .spinner{
+        width:16px;height:16px;border-radius:50%;
+        border:2px solid rgba(255,255,255,.22);
+        border-top-color: rgba(255,255,255,.95);
+        animation: spin .8s linear infinite;
+      }
+      @keyframes spin{to{transform:rotate(360deg)}}
+
+      .footer{
+        margin-top:14px;
+        color:var(--faint);
+        font-size:12px;
+        line-height:1.35;
+      }
+
+      .bundlePanel{
+        grid-column: 1 / -1;
+      }
+      .bundleTop{
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        margin-bottom:10px;
+      }
+      .bundleSummary{
+        color:var(--muted);
+        font-size:13px;
+        line-height:1.3;
+      }
+      .bundleRisk{
+        font-size:12px;
+        font-weight:900;
+        letter-spacing:.25px;
+        padding:8px 10px;
+        border-radius:999px;
+        border:1px solid var(--border);
+        background:#000000;
+        white-space:nowrap;
+      }
+      .bundleRisk.low{ color:#00ff6a; border-color:#00ff6a33; }
+      .bundleRisk.mod{ color:#ffd400; border-color:#ffd40033; }
+      .bundleRisk.high{ color:#ff2d2d; border-color:#ff2d2d33; }
+      .bundleCanvasWrap{
+        position:relative;
+        width:100%;
+        border:1px solid var(--border);
+        border-radius:14px;
+        overflow:hidden;
+        background:#000000;
+      }
+      canvas#bundleCanvas{ display:block; width:100%; height:500px; }
+      .bundleTip{
+        position:absolute;
+        pointer-events:none;
+        display:none;
+        padding:10px 10px;
+        border-radius:12px;
+        border:1px solid var(--border);
+        background:#000000;
+        color:var(--text);
+        font-size:12px;
+        line-height:1.25;
+        max-width:260px;
+        box-shadow: 0 18px 50px rgba(0,0,0,.55);
+      }
+      .bundleTable{
+        width:100%;
+        border-collapse:collapse;
+        margin-top:12px;
+        overflow:hidden;
+        border-radius:14px;
+        border:1px solid var(--border);
+      }
+      .bundleTable th,
+      .bundleTable td{
+        padding:10px 10px;
+        border-bottom:1px solid var(--border);
+        text-align:left;
+        font-size:12px;
+        color:var(--muted);
+        vertical-align:middle;
+      }
+      .bundleTable th{
+        color:var(--text);
+        font-weight:900;
+        letter-spacing:.18px;
+        background:#0a0a0a;
+      }
+      .bundleTable td strong{ color:var(--text); }
+      .typeBadge{
+        display:inline-flex;
+        align-items:center;
+        gap:6px;
+        padding:6px 9px;
+        border-radius:999px;
+        border:1px solid var(--border);
+        background:#000000;
+        color:var(--text);
+        font-weight:900;
+        font-size:11px;
+        letter-spacing:.25px;
+        white-space:nowrap;
+      }
+      .typeBadge.same{ border-color:#ffffff33; }
+      .typeBadge.conn{ border-color:#cfcfcf55; }
+      .typeBadge.both{ border-color:#ffffffaa; }
+
+      @media (max-width: 920px){
+        .content{grid-template-columns:1fr}
+      }
+      @media (max-width: 560px){
+        header{flex-direction:column; align-items:stretch}
+        form{flex-direction:column; align-items:stretch}
+        button{width:100%}
+        .grid{grid-template-columns:1fr}
+        .kvs{grid-template-columns:1fr}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="title">
+            <span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:#000000;border:1px solid var(--border);color:var(--text);font-weight:900;letter-spacing:0;">🥚</span>
+            EGG
+          </div>
+          <div class="subtitle">
+            Paste a Solana token mint address. Data: Dexscreener + Rugcheck.
+          </div>
+        </div>
+        <div class="pill">
+          <span class="dot" id="apiDot"></span>
+          <span id="apiText">Idle</span>
+        </div>
+      </header>
+
+      <div class="card">
+        <div class="search">
+          <form id="form">
+            <div class="field">
+              <label for="ca">Contract address (Solana mint)</label>
+              <div class="inputRow">
+                <input id="ca" name="ca" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 7xKX... (mint address)" />
+              </div>
+              <div class="hintRow" style="display:none"></div>
+            </div>
+            <button id="submit" type="submit">Check token</button>
+          </form>
+          <div class="loading" id="loading">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="loadingText">Fetching token data…</span>
+          </div>
+          <div class="error" id="error"></div>
+        </div>
+
+        <div class="content" id="content" style="display:none">
+          <div class="grid">
+            <div class="panel">
+              <h3>Basic info</h3>
+              <div class="kvs">
+                <div class="kv">
+                  <div class="k">Token</div>
+                  <div class="v" id="tokName">—</div>
+                  <div class="v small muted mono" id="tokSymbol">—</div>
+                </div>
+                <div class="kv">
+                  <div class="k">Price (USD)</div>
+                  <div class="v" id="priceUsd">—</div>
+                  <div class="v small faint" id="pairInfo">—</div>
+                </div>
+                <div class="kv">
+                  <div class="k">Market cap</div>
+                  <div class="v" id="mcap">—</div>
+                  <div class="v small faint" id="fdv">—</div>
+                </div>
+                <div class="kv">
+                  <div class="k">24h volume</div>
+                  <div class="v" id="vol24">—</div>
+                  <div class="v small" id="chg24">—</div>
+                </div>
+              </div>
+              <div class="sep"></div>
+              <div class="row">
+                <span class="badge"><span class="dot" id="chgDot"></span><span id="chgLabel">24h change</span></span>
+                <a id="dexUrl" href="#" target="_blank" rel="noreferrer">Open pair on Dexscreener</a>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>Liquidity</h3>
+              <div class="kvs">
+                <div class="kv">
+                  <div class="k">Total liquidity (USD)</div>
+                  <div class="v" id="liqUsd">—</div>
+                </div>
+                <div class="kv">
+                  <div class="k">Liquidity / mcap</div>
+                  <div class="v" id="liqRatio">—</div>
+                </div>
+              </div>
+              <div class="sep"></div>
+              <div class="muted" style="font-size:12px;line-height:1.35"></div>
+            </div>
+
+            <div class="panel">
+              <h3>Top holders (top 10)</h3>
+              <div class="holders" id="holders"></div>
+              <div class="footer" id="holdersNote" style="display:none"></div>
+            </div>
+
+            <div class="panel">
+              <h3>Recent whale transactions</h3>
+              <div class="txs" id="txs"></div>
+              <div class="footer" id="txNote" style="display:none"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Risk / Rugcheck</h3>
+            <div class="statusRow">
+              <div class="badge" id="riskBadge">
+                <span class="dot" id="riskDot"></span>
+                <span id="riskText">—</span>
+              </div>
+              <div class="badge">
+                <span class="dot" id="rcDot"></span>
+                <span class="muted">Rugcheck score</span>
+                <span id="riskScore" style="font-weight:900">—</span>
+              </div>
+            </div>
+            <div class="sep"></div>
+            <div class="flags" id="riskFlags"></div>
+            <div class="footer" id="riskNote" style="display:none"></div>
+          </div>
+
+          <div class="panel bundlePanel">
+            <h3>BUNDLE DETECTOR</h3>
+            <div class="bundleTop">
+              <div class="bundleSummary" id="bundleSummary">—</div>
+              <div class="bundleRisk" id="bundleRisk">—</div>
+            </div>
+            <div class="bundleCanvasWrap">
+              <canvas id="bundleCanvas" width="1100" height="320"></canvas>
+              <div class="bundleTip" id="bundleTip"></div>
+            </div>
+
+            <table class="bundleTable" aria-label="Bundle table">
+              <thead>
+                <tr>
+                  <th style="width:62px">Rank</th>
+                  <th>Wallet</th>
+                  <th style="width:140px">Amount</th>
+                  <th style="width:110px">% Supply</th>
+                  <th style="width:140px">Type</th>
+                  <th style="width:140px">Slot/Block</th>
+                </tr>
+              </thead>
+              <tbody id="bundleTbody">
+                <tr><td colspan="6" class="muted">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer" style="display:none"></div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        form: $("form"),
+        ca: $("ca"),
+        submit: $("submit"),
+        loading: $("loading"),
+        loadingText: $("loadingText"),
+        error: $("error"),
+        content: $("content"),
+        apiDot: $("apiDot"),
+        apiText: $("apiText"),
+        tokName: $("tokName"),
+        tokSymbol: $("tokSymbol"),
+        priceUsd: $("priceUsd"),
+        pairInfo: $("pairInfo"),
+        mcap: $("mcap"),
+        fdv: $("fdv"),
+        vol24: $("vol24"),
+        chg24: $("chg24"),
+        chgDot: $("chgDot"),
+        chgLabel: $("chgLabel"),
+        dexUrl: $("dexUrl"),
+        liqUsd: $("liqUsd"),
+        liqRatio: $("liqRatio"),
+        holders: $("holders"),
+        holdersNote: $("holdersNote"),
+        txs: $("txs"),
+        txNote: $("txNote"),
+        riskDot: $("riskDot"),
+        riskText: $("riskText"),
+        riskScore: $("riskScore"),
+        riskFlags: $("riskFlags"),
+        riskNote: $("riskNote"),
+        rcDot: $("rcDot"),
+        riskBadge: $("riskBadge"),
+        bundleSummary: $("bundleSummary"),
+        bundleRisk: $("bundleRisk"),
+        bundleCanvas: $("bundleCanvas"),
+        bundleTip: $("bundleTip"),
+        bundleTbody: $("bundleTbody"),
+      };
+
+      const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]+$/; // Solana base58 (no 0OIl)
+
+      function shortAddr(addr) {
+        if (!addr || typeof addr !== "string") return "—";
+        if (addr.length <= 10) return addr;
+        return addr.slice(0, 4) + "…" + addr.slice(-4);
+      }
+
+      function num(x) {
+        const n = Number(x);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function fmtUSD(x, opts = {}) {
+        const n = num(x);
+        if (n === null) return "—";
+        const compact = opts.compact ?? true;
+        const max2 = opts.max2 ?? true;
+        const nf = new Intl.NumberFormat(undefined, {
+          style: "currency",
+          currency: "USD",
+          notation: compact ? "compact" : "standard",
+          maximumFractionDigits: max2 ? 2 : 6,
+        });
+        return nf.format(n);
+      }
+
+      function fmtPct(x) {
+        const n = num(x);
+        if (n === null) return "—";
+        const sign = n > 0 ? "+" : "";
+        return sign + n.toFixed(2) + "%";
+      }
+
+      function fmtRatio(x) {
+        const n = num(x);
+        if (n === null) return "—";
+        return (n * 100).toFixed(2) + "%";
+      }
+
+      function timeAgoFromEpochMs(ms) {
+        const t = num(ms);
+        if (t === null) return "—";
+        const now = Date.now();
+        const diff = Math.max(0, now - t);
+        const s = Math.floor(diff / 1000);
+        const m = Math.floor(s / 60);
+        const h = Math.floor(m / 60);
+        const d = Math.floor(h / 24);
+        if (d > 0) return d + "d ago";
+        if (h > 0) return h + "h ago";
+        if (m > 0) return m + "m ago";
+        return s + "s ago";
+      }
+
+      function setApiStatus(kind, text) {
+        els.apiText.textContent = text;
+        els.apiDot.classList.remove("ok", "warn", "bad");
+        if (kind === "ok") els.apiDot.classList.add("ok");
+        if (kind === "warn") els.apiDot.classList.add("warn");
+        if (kind === "bad") els.apiDot.classList.add("bad");
+      }
+
+      function showError(msg) {
+        els.error.style.display = "block";
+        els.error.textContent = msg;
+      }
+
+      function clearError() {
+        els.error.style.display = "none";
+        els.error.textContent = "";
+      }
+
+      function setLoading(isLoading, text) {
+        els.loading.style.display = isLoading ? "flex" : "none";
+        els.loadingText.textContent = text || "Fetching token data…";
+        els.submit.disabled = isLoading;
+      }
+
+      function clearUI() {
+        els.content.style.display = "none";
+        els.tokName.textContent = "—";
+        els.tokSymbol.textContent = "—";
+        els.priceUsd.textContent = "—";
+        els.pairInfo.textContent = "—";
+        els.mcap.textContent = "—";
+        els.fdv.textContent = "—";
+        els.vol24.textContent = "—";
+        els.chg24.textContent = "—";
+        els.chgDot.classList.remove("ok", "warn", "bad");
+        els.dexUrl.href = "#";
+        els.dexUrl.textContent = "Open pair on Dexscreener";
+        els.liqUsd.textContent = "—";
+        els.liqRatio.textContent = "—";
+        els.holders.innerHTML = "";
+        els.txs.innerHTML = "";
+        els.riskDot.classList.remove("ok", "warn", "bad");
+        els.riskText.textContent = "—";
+        els.riskScore.textContent = "—";
+        els.riskFlags.innerHTML = "";
+        els.rcDot.classList.remove("ok", "warn", "bad");
+        if (els.bundleSummary) els.bundleSummary.textContent = "—";
+        if (els.bundleRisk) {
+          els.bundleRisk.textContent = "—";
+          els.bundleRisk.classList.remove("low", "mod", "high");
+        }
+        if (els.bundleTbody) els.bundleTbody.innerHTML = '<tr><td colspan="6" class="muted">—</td></tr>';
+        if (els.bundleTip) els.bundleTip.style.display = "none";
+        setApiStatus("", "Idle");
+      }
+
+      function pickBestPair(pairs) {
+        if (!Array.isArray(pairs) || pairs.length === 0) return null;
+        // Prefer highest liquidity USD, then 24h volume.
+        const scored = pairs
+          .map(p => ({
+            p,
+            liq: num(p?.liquidity?.usd) ?? 0,
+            vol: num(p?.volume?.h24) ?? 0,
+          }))
+          .sort((a, b) => (b.liq - a.liq) || (b.vol - a.vol));
+        return scored[0]?.p ?? null;
+      }
+
+      function riskLevelFromSummary(summary) {
+        // Rugcheck response shapes vary; we normalize to { level, score, flags[], holders[] } best-effort.
+        const score =
+          num(summary?.score) ??
+          num(summary?.riskScore) ??
+          num(summary?.summary?.score) ??
+          num(summary?.data?.score) ??
+          null;
+
+        const levelRaw =
+          summary?.riskLevel ??
+          summary?.level ??
+          summary?.summary?.riskLevel ??
+          summary?.data?.riskLevel ??
+          null;
+
+        let level = null;
+        if (typeof levelRaw === "string") level = levelRaw.toLowerCase();
+
+        if (!level && score !== null) {
+          // Heuristic: higher score => higher risk (common rugcheck convention)
+          if (score >= 70) level = "high";
+          else if (score >= 35) level = "medium";
+          else level = "low";
+        }
+
+        const flags =
+          summary?.flags ??
+          summary?.riskFlags ??
+          summary?.summary?.flags ??
+          summary?.data?.flags ??
+          summary?.warnings ??
+          [];
+
+        const holders =
+          summary?.topHolders ??
+          summary?.holders ??
+          summary?.summary?.topHolders ??
+          summary?.data?.topHolders ??
+          summary?.data?.holders ??
+          [];
+
+        return { level, score, flags, holders };
+      }
+
+      function setRiskUI(level, score) {
+        const badgeText = (() => {
+          if (!level) return "Risk unavailable";
+          if (level.includes("low") || level.includes("good") || level.includes("safe")) return "Low Risk";
+          if (level.includes("medium") || level.includes("mod") || level.includes("warn")) return "Medium Risk";
+          if (level.includes("high") || level.includes("danger") || level.includes("bad")) return "High Risk";
+          return level[0].toUpperCase() + level.slice(1);
+        })();
+        els.riskText.textContent = badgeText;
+        els.riskScore.textContent = score === null ? "—" : String(score);
+
+        els.riskDot.classList.remove("ok", "warn", "bad");
+        els.rcDot.classList.remove("ok", "warn", "bad");
+
+        const kind = (() => {
+          if (!level) return "";
+          const l = level.toLowerCase();
+          if (l.includes("low") || l.includes("good") || l.includes("safe")) return "ok";
+          if (l.includes("medium") || l.includes("mod") || l.includes("warn")) return "warn";
+          return "bad";
+        })();
+
+        if (kind) {
+          els.riskDot.classList.add(kind === "ok" ? "ok" : kind === "warn" ? "warn" : "bad");
+          els.rcDot.classList.add(kind === "ok" ? "ok" : kind === "warn" ? "warn" : "bad");
+        }
+      }
+
+      function setChangeUI(changePct) {
+        const n = num(changePct);
+        els.chg24.textContent = n === null ? "—" : fmtPct(n);
+        els.chgDot.classList.remove("ok", "warn", "bad");
+        if (n === null) return;
+        if (n >= 0) els.chgDot.classList.add("ok");
+        else els.chgDot.classList.add("bad");
+      }
+
+      function renderFlags(flags) {
+        const arr = Array.isArray(flags) ? flags : [];
+        if (arr.length === 0) {
+          els.riskFlags.innerHTML = '<span class="flag">No flags found</span>';
+          return;
+        }
+        const items = arr
+          .slice(0, 14)
+          .map(f => {
+            if (typeof f === "string") return { text: f };
+            const text = f?.name || f?.title || f?.flag || f?.message || JSON.stringify(f);
+            return { text };
+          })
+          .filter(x => x.text && x.text !== "null")
+          .map(x => `<span class="flag">${escapeHtml(x.text)}</span>`)
+          .join("");
+        els.riskFlags.innerHTML = items || '<span class="flag">Flags unavailable</span>';
+      }
+
+      function renderHolders(holders) {
+        const arr = Array.isArray(holders) ? holders : [];
+        els.holders.innerHTML = "";
+        if (arr.length === 0) {
+          els.holders.innerHTML = '<div class="muted" style="font-size:12px">Top holders unavailable.</div>';
+          return;
+        }
+
+        // Normalize to { rank, address, pct, amount }
+        const norm = arr
+          .map(h => {
+            const rank = num(h?.rank) ?? num(h?.position) ?? null;
+            const address = h?.address || h?.wallet || h?.owner || h?.holder || h?.account || null;
+            const pct =
+              num(h?.percentage) ??
+              num(h?.pct) ??
+              num(h?.percent) ??
+              num(h?.share) ??
+              (num(h?.amountPercent) ?? null);
+            const amount =
+              (typeof h?.amount === "string" ? h.amount : null) ??
+              (typeof h?.amount === "number" ? String(h.amount) : null) ??
+              (typeof h?.uiAmount === "number" ? String(h.uiAmount) : null) ??
+              null;
+            return { rank, address, pct, amount };
+          })
+          .filter(x => x.address && x.pct !== null)
+          .sort((a, b) => b.pct - a.pct)
+          .slice(0, 10);
+
+        if (norm.length === 0) {
+          els.holders.innerHTML = '<div class="muted" style="font-size:12px">Top holders unavailable.</div>';
+          return;
+        }
+
+        const maxPct = Math.max(...norm.map(x => x.pct));
+        for (let i = 0; i < norm.length; i++) {
+          const h = norm[i];
+          const rank = h.rank !== null ? h.rank : (i + 1);
+          const w = (maxPct > 0) ? (h.pct / maxPct) * 100 : 0;
+          const el = document.createElement("div");
+          el.className = "holder";
+          el.innerHTML = `
+            <div style="min-width:0">
+              <div class="holderTop">
+                <div class="holderAddr" title="${escapeAttr(h.address)}">#${rank} ${escapeHtml(shortAddr(h.address))}</div>
+                <div class="holderPct">${escapeHtml(fmtHolderPct(h.pct))}</div>
+              </div>
+              <div class="bar"><i style="width:${w.toFixed(1)}%"></i></div>
+              <div class="txMeta" style="margin-top:8px">${h.amount === null ? "—" : escapeHtml(String(h.amount))}</div>
+            </div>
+            <div class="badge" style="justify-self:end"><span class="muted">Holder</span></div>
+          `;
+          els.holders.appendChild(el);
+        }
+      }
+
+      function renderWhaleTxs(rows) {
+        els.txs.innerHTML = "";
+        const arr = Array.isArray(rows) ? rows : [];
+        if (arr.length === 0) {
+          els.txs.innerHTML = '<div class="muted" style="font-size:12px">No recent trades found.</div>';
+          return;
+        }
+
+        for (const r of arr.slice(0, 10)) {
+          const node = document.createElement("div");
+          node.className = "tx";
+          node.innerHTML = `
+            <div class="txLeft">
+              <div class="txWallet" title="${escapeAttr(r.wallet || "")}">${escapeHtml(shortAddr(r.wallet || "—"))}</div>
+              <div class="txMeta">${escapeHtml(r.timeAgo || "—")}${(r.amountTokens !== undefined && r.amountTokens !== null) ? (" · " + escapeHtml(fmtTokenQty(r.amountTokens))) : ""}</div>
+            </div>
+            <div class="txRight">
+              <div class="txType ${(String(r.type || "").toUpperCase() === "SELL") ? "sell" : "buy"}">${escapeHtml(String(r.type || "—").toUpperCase())}</div>
+              <div class="txAmt">${
+                (r.amountTokens !== undefined && r.amountTokens !== null)
+                  ? (r.amountUsd !== null ? escapeHtml(fmtUSD(r.amountUsd)) : escapeHtml(fmtTokenQty(r.amountTokens)))
+                  : (r.amountUsd === null ? "—" : escapeHtml(fmtUSD(r.amountUsd)))
+              }</div>
+            </div>
+          `;
+          els.txs.appendChild(node);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+      function escapeAttr(s) {
+        return escapeHtml(s).replaceAll("`", "&#096;");
+      }
+
+      function isLikelySolMint(s) {
+        const v = (s || "").trim();
+        if (v.length < 32 || v.length > 48) return false;
+        return BASE58_RE.test(v);
+      }
+
+      const CORS_PROXY_PREFIX = "https://corsproxy.io/?";
+
+      function withCorsProxy(url) {
+        const u = String(url || "");
+        if (!u) return u;
+        if (u.startsWith(CORS_PROXY_PREFIX)) return u;
+        return CORS_PROXY_PREFIX + u;
+      }
+
+      async function fetchJson(url, { timeoutMs = 15000 } = {}) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, headers: { "accept": "application/json" } });
+          const text = await res.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch { /* ignore */ }
+          if (!res.ok) {
+            const msg = (data && (data.error || data.message)) ? (data.error || data.message) : `HTTP ${res.status}`;
+            throw new Error(msg);
+          }
+          return data;
+        } finally {
+          clearTimeout(t);
+        }
+      }
+
+      async function fetchJsonCorsAware(url, { timeoutMs = 15000, forceProxy = false } = {}) {
+        const direct = String(url || "");
+        const proxied = withCorsProxy(direct);
+
+        if (forceProxy) return await fetchJson(proxied, { timeoutMs });
+
+        try {
+          return await fetchJson(direct, { timeoutMs });
+        } catch (err) {
+          // In-browser CORS blocks usually surface as a network TypeError ("Failed to fetch").
+          // Retry via proxy only for network-like failures.
+          const msg = (err && err.message) ? String(err.message) : "";
+          const isNetworkish =
+            (err instanceof TypeError) ||
+            msg.toLowerCase().includes("failed to fetch") ||
+            msg.toLowerCase().includes("networkerror");
+          if (!isNetworkish) throw err;
+          return await fetchJson(proxied, { timeoutMs });
+        }
+      }
+
+      const HELIUS_API_KEY = "3c83ff23-74f8-48b1-92c2-edfae28871b6";
+      const HELIUS_BASE_URL = `https://mainnet.helius-rpc.com/?api-key=${encodeURIComponent(HELIUS_API_KEY)}`;
+
+      async function heliusRpc(method, params, { timeoutMs = 20000 } = {}) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(HELIUS_BASE_URL, {
+            method: "POST",
+            signal: ctrl.signal,
+            headers: { "content-type": "application/json", "accept": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok) throw new Error((data && (data.error?.message || data.message)) || `HTTP ${res.status}`);
+          if (data?.error) throw new Error(data.error?.message || "RPC error");
+          return data?.result;
+        } finally {
+          clearTimeout(t);
+        }
+      }
+
+      function fmtTokenAmount(x) {
+        const n = num(x);
+        if (n === null) return "—";
+        return new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 4 }).format(n);
+      }
+
+      function fmtTokenQty(x) {
+        const n = num(x);
+        if (n === null) return "—";
+        const abs = Math.abs(n);
+        const maxFrac = abs >= 1 ? 4 : 6;
+        return new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: maxFrac }).format(n);
+      }
+
+      function formatRawTokenAmount(raw, decimals) {
+        try {
+          const d = Math.max(0, Math.min(18, Number(decimals ?? 0)));
+          const s = (typeof raw === "bigint") ? raw.toString() : String(raw ?? "0");
+          const neg = s.startsWith("-");
+          const t = neg ? s.slice(1) : s;
+          const digits = t.replace(/^0+/, "") || "0";
+          if (d === 0) return (neg ? "-" : "") + digits;
+          const pad = digits.padStart(d + 1, "0");
+          const intPart = pad.slice(0, -d);
+          let frac = pad.slice(-d).replace(/0+$/, "");
+          return (neg ? "-" : "") + intPart + (frac ? "." + frac : "");
+        } catch {
+          return "—";
+        }
+      }
+
+      function pctFromBigint(rawPart, rawTotal) {
+        try {
+          const part = BigInt(rawPart);
+          const total = BigInt(rawTotal);
+          if (total <= 0n) return null;
+          if (part <= 0n) return 0;
+          const scaled = (part * 10000n) / total; // 2 decimals
+          return Number(scaled) / 100;
+        } catch {
+          return null;
+        }
+      }
+
+      function pctFromRawStrings(rawPart, rawTotal) {
+        const p = parseFloat(String(rawPart ?? ""));
+        const t = parseFloat(String(rawTotal ?? ""));
+        if (!Number.isFinite(p) || !Number.isFinite(t) || t <= 0) return null;
+        return (p / t) * 100;
+      }
+
+      function fmtHolderPct(pct) {
+        const n = num(pct);
+        if (n === null) return "—";
+        if (n > 0 && n < 0.01) return n.toFixed(4) + "%";
+        return n.toFixed(2) + "%";
+      }
+
+      async function loadToken(ca) {
+        const dexUrl = `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(ca)}`;
+        const rugUrl = `https://api.rugcheck.xyz/v1/tokens/${encodeURIComponent(ca)}/report/summary`;
+
+        const results = await Promise.allSettled([
+          fetchJson(dexUrl, { timeoutMs: 15000 }),
+          fetchJsonCorsAware(rugUrl, { timeoutMs: 15000 }),
+        ]);
+
+        const dex = results[0].status === "fulfilled" ? results[0].value : null;
+        const rug = results[1].status === "fulfilled" ? results[1].value : null;
+        const dexErr = results[0].status === "rejected" ? results[0].reason : null;
+        const rugErr = results[1].status === "rejected" ? results[1].reason : null;
+
+        return { dex, rug, dexErr, rugErr, dexUrl, rugUrl };
+      }
+
+      async function fetchHeliusTopHolders(ca) {
+        // Exact Helius DAS call requested by user.
+        const body = {
+          jsonrpc: "2.0",
+          id: "1",
+          method: "getTokenAccounts",
+          params: { mint: ca, limit: 10 },
+        };
+
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 20000);
+        let json = null;
+        try {
+          const res = await fetch(HELIUS_BASE_URL, {
+            method: "POST",
+            signal: ctrl.signal,
+            headers: { "content-type": "application/json", "accept": "application/json" },
+            body: JSON.stringify(body),
+          });
+          json = await res.json().catch(() => null);
+          console.log("[EGG] Helius getTokenAccounts mint:", ca);
+          console.log("[EGG] Helius getTokenAccounts full response:", json);
+          if (!res.ok) throw new Error((json && (json.error?.message || json.message)) || `HTTP ${res.status}`);
+          if (json?.error) throw new Error(json.error?.message || "RPC error");
+        } finally {
+          clearTimeout(t);
+        }
+
+        const tokenAccounts = json?.result?.token_accounts;
+        const arr = Array.isArray(tokenAccounts) ? tokenAccounts : [];
+
+        const supply = await heliusRpc("getTokenSupply", [ca]);
+        const supplyRaw = supply?.value?.amount ?? null;
+        const decimals = supply?.value?.decimals ?? 0;
+        const supplyUi = num(supply?.value?.uiAmount) ?? null;
+
+        const items = arr
+          .map((a) => {
+            const address = a?.address || null;
+            const rawAmt = a?.amount ?? null;
+            return { address, rawAmt };
+          })
+          .filter(x => x.address && x.rawAmt !== null);
+
+        items.sort((a, b) => {
+          const aa = parseFloat(String(a.rawAmt));
+          const bb = parseFloat(String(b.rawAmt));
+          if (Number.isFinite(aa) && Number.isFinite(bb)) return bb - aa;
+          return String(b.rawAmt).localeCompare(String(a.rawAmt));
+        });
+
+        const norm = items.slice(0, 10).map((x, idx) => {
+          const pct = (supplyRaw !== null) ? pctFromRawStrings(x.rawAmt, supplyRaw) : null;
+          const amountUi = (x.rawAmt !== null) ? formatRawTokenAmount(x.rawAmt, decimals) : null;
+          return { rank: idx + 1, address: x.address, pct, amount: amountUi, rawAmt: String(x.rawAmt) };
+        }).filter(x => x.address && x.pct !== null);
+
+        return { norm, supplyUi };
+      }
+
+      function tokenDeltaForOwner(mint, owner, pre, post) {
+        const preSum = (Array.isArray(pre) ? pre : [])
+          .filter(b => b?.mint === mint && b?.owner === owner)
+          .reduce((acc, b) => acc + (num(b?.uiTokenAmount?.uiAmount) ?? 0), 0);
+        const postSum = (Array.isArray(post) ? post : [])
+          .filter(b => b?.mint === mint && b?.owner === owner)
+          .reduce((acc, b) => acc + (num(b?.uiTokenAmount?.uiAmount) ?? 0), 0);
+        return postSum - preSum;
+      }
+
+      function chunk(arr, size) {
+        const out = [];
+        for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+        return out;
+      }
+
+      function computeTokenDeltasByOwner(mint, pre, post) {
+        const map = new Map();
+        const add = (owner, delta) => {
+          if (!owner || !Number.isFinite(delta) || delta === 0) return;
+          map.set(owner, (map.get(owner) || 0) + delta);
+        };
+
+        // Build owner->sum for pre and post, then diff.
+        const owners = new Set();
+        for (const b of (Array.isArray(pre) ? pre : [])) {
+          if (b?.mint === mint && b?.owner) owners.add(b.owner);
+        }
+        for (const b of (Array.isArray(post) ? post : [])) {
+          if (b?.mint === mint && b?.owner) owners.add(b.owner);
+        }
+        for (const owner of owners) {
+          const d = tokenDeltaForOwner(mint, owner, pre, post);
+          add(owner, d);
+        }
+        return map;
+      }
+
+      async function fetchHeliusWhaleTxs(ca) {
+        const minTokens = 1000;
+
+        // "Known DEX/program" accounts are imperfect without on-chain lookups.
+        // We keep a small allowlist and use safe fallbacks.
+        const KNOWN_DEX_OR_PROGRAM_ACCOUNTS = new Set([
+          // Common program IDs (not exhaustive)
+          "11111111111111111111111111111111", // System Program
+          "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", // SPL Token Program
+          "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", // Associated Token Program
+          "ComputeBudget111111111111111111111111111111", // Compute Budget
+          "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", // Memo
+          // Jupiter (v6) program id (commonly used for swaps)
+          "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+        ]);
+
+        const isDexLike = (addr) => {
+          if (!addr || typeof addr !== "string") return false;
+          return KNOWN_DEX_OR_PROGRAM_ACCOUNTS.has(addr);
+        };
+
+        const url =
+          `https://api.helius.xyz/v0/addresses/${encodeURIComponent(ca)}/transactions` +
+          `?api-key=${encodeURIComponent(HELIUS_API_KEY)}` +
+          `&limit=25&type=SWAP`;
+
+        let data = null;
+        try {
+          const res = await fetch(url, { method: "GET", headers: { "accept": "application/json" } });
+          data = await res.json().catch(() => null);
+          if (!res.ok) return [];
+        } catch {
+          return [];
+        }
+
+        const txArr = Array.isArray(data) ? data : [];
+        const rows = [];
+
+        for (const tx of txArr) {
+          const ts = num(tx?.timestamp);
+          const timeAgo = ts ? timeAgoFromEpochMs(ts * 1000) : "—";
+          const transfers = Array.isArray(tx?.tokenTransfers) ? tx.tokenTransfers : [];
+          const mintTransfers = transfers.filter(t => (t?.mint || "").toString() === ca);
+          if (mintTransfers.length === 0) continue;
+
+          for (const tr of mintTransfers) {
+            const amt = num(tr?.tokenAmount);
+            if (amt === null || amt < minTokens) continue;
+
+            const from = tr?.fromUserAccount || null;
+            const to = tr?.toUserAccount || null;
+            if (!from && !to) continue;
+
+            // BUY/SELL determination per spec using known DEX/program accounts, with fallback.
+            let type = null;
+            let wallet = null;
+
+            if (to && !isDexLike(to)) {
+              type = "BUY";
+              wallet = to;
+            } else if (from && !isDexLike(from)) {
+              type = "SELL";
+              wallet = from;
+            } else {
+              // Fallback: prefer showing a user-looking address if present.
+              type = to ? "BUY" : "SELL";
+              wallet = to || from;
+            }
+
+            rows.push({
+              wallet,
+              type,
+              amountTokens: amt,
+              timeAgo,
+              _ts: ts ?? 0,
+            });
+          }
+        }
+
+        rows.sort((a, b) => (b._ts - a._ts));
+        return rows.slice(0, 10);
+      }
+
+      async function renderDex(dex, ca) {
+        const pairs = dex?.pairs;
+        const best = pickBestPair(pairs);
+        if (!best) throw new Error("Token not found on Dexscreener (no pairs).");
+
+        const name = best?.baseToken?.name || "Unknown token";
+        const symbol = best?.baseToken?.symbol || "";
+        const chainId = best?.chainId || "solana";
+        const dexId = best?.dexId || "dex";
+
+        els.tokName.textContent = name;
+        els.tokSymbol.textContent = symbol ? symbol : "—";
+
+        const priceUsd = num(best?.priceUsd);
+        els.priceUsd.textContent = priceUsd === null ? "—" : fmtUSD(priceUsd, { compact: false, max2: false });
+
+        const pairLabel = `${chainId} · ${dexId}` + (best?.quoteToken?.symbol ? ` · ${best.quoteToken.symbol}` : "");
+        els.pairInfo.textContent = pairLabel;
+
+        const mcap = num(best?.marketCap);
+        const fdv = num(best?.fdv);
+
+        els.mcap.textContent = mcap === null ? "—" : fmtUSD(mcap);
+        els.fdv.textContent = fdv === null ? "FDV: —" : `FDV: ${fmtUSD(fdv)}`;
+
+        const v24 = num(best?.volume?.h24);
+        const chg24 = num(best?.priceChange?.h24);
+        els.vol24.textContent = v24 === null ? "—" : fmtUSD(v24);
+        setChangeUI(chg24);
+
+        const liqUsd = num(best?.liquidity?.usd);
+        els.liqUsd.textContent = liqUsd === null ? "—" : fmtUSD(liqUsd);
+        const ratio = (liqUsd !== null && mcap !== null && mcap > 0) ? (liqUsd / mcap) : null;
+        els.liqRatio.textContent = ratio === null ? "—" : fmtRatio(ratio);
+
+        const url = best?.url || `https://dexscreener.com/${encodeURIComponent(chainId)}/${encodeURIComponent(best?.pairAddress || ca)}`;
+        els.dexUrl.href = url;
+        els.dexUrl.textContent = "Open pair on Dexscreener";
+
+        try {
+          const whales = await fetchHeliusWhaleTxs(ca);
+          const px = num(priceUsd);
+          const withUsd = whales.map(w => ({
+            ...w,
+            amountUsd: (px !== null && w.amountTokens !== null && w.amountTokens !== undefined)
+              ? (w.amountTokens * px)
+              : null,
+          }));
+          renderWhaleTxs(withUsd);
+        } catch {
+          renderWhaleTxs([]);
+        }
+      }
+
+      async function renderRugOrFallback(rug, rugErr, ca) {
+        // Holders are now sourced from Helius. Rugcheck remains only for risk + flags.
+
+        const { level, score, flags } = rug ? riskLevelFromSummary(rug) : { level: null, score: null, flags: [] };
+        const flagArr = Array.isArray(flags) ? flags : [];
+
+        // Risk logic:
+        // - If there are NO flags/warnings, force Low Risk.
+        // - High Risk only when flags exist.
+        let effectiveLevel = level;
+        if (flagArr.length === 0) {
+          effectiveLevel = "low";
+        } else {
+          const s = num(score);
+          effectiveLevel = (s !== null && s >= 70) ? "high" : "medium";
+        }
+
+        setRiskUI(effectiveLevel, score);
+        renderFlags(flags);
+
+        try {
+          const { norm } = await fetchHeliusTopHolders(ca);
+          renderHolders(norm);
+        } catch {
+          renderHolders([]);
+        }
+      }
+
+      function hash01(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0) / 4294967296;
+      }
+
+      function bubbleLayout(items, width, height) {
+        // force-ish packed layout that spreads bubbles across canvas
+        const margin = 10;
+        const n = items.length || 1;
+        const cols = Math.ceil(Math.sqrt(n * (width / height)));
+        const rows = Math.ceil(n / cols);
+        const cellW = (width - margin * 2) / cols;
+        const cellH = (height - margin * 2) / rows;
+
+        const nodes = items.map((it, i) => {
+          const gx = i % cols;
+          const gy = Math.floor(i / cols);
+          const jx = (hash01(it.wallet + ":x") - 0.5) * cellW * 0.35;
+          const jy = (hash01(it.wallet + ":y") - 0.5) * cellH * 0.35;
+          const x = margin + gx * cellW + cellW / 2 + jx;
+          const y = margin + gy * cellH + cellH / 2 + jy;
+          return { ...it, x, y, vx: 0, vy: 0 };
+        });
+
+        const iters = 260;
+        const damping = 0.78;
+        const pad = 6;
+        const cx = width / 2;
+        const cy = height / 2;
+
+        for (let k = 0; k < iters; k++) {
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const a = nodes[i], b = nodes[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.sqrt(dx * dx + dy * dy) || 1e-6;
+              const minDist = a.r + b.r + pad;
+              if (dist < minDist) {
+                const push = (minDist - dist) / dist * 0.5;
+                const px = dx * push;
+                const py = dy * push;
+                a.vx -= px; a.vy -= py;
+                b.vx += px; b.vy += py;
+              }
+            }
+          }
+
+          for (const n of nodes) {
+            // gentle outward push to fill the full canvas
+            const dx = n.x - cx;
+            const dy = n.y - cy;
+            n.vx += dx * 0.0008;
+            n.vy += dy * 0.0008;
+
+            n.vx *= damping;
+            n.vy *= damping;
+            n.x += n.vx;
+            n.y += n.vy;
+
+            n.x = Math.max(n.r + margin, Math.min(width - n.r - margin, n.x));
+            n.y = Math.max(n.r + margin, Math.min(height - n.r - margin, n.y));
+          }
+        }
+
+        return nodes;
+      }
+
+      function drawBubbles(state) {
+        const canvas = els.bundleCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        // match CSS size
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        const w = Math.floor(rect.width * dpr);
+        const h = Math.floor(rect.height * dpr);
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (const b of state.bubbles) {
+          // bubble
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = 2 * (w / rect.width) / dpr;
+          ctx.strokeStyle = b.connected ? "#cfcfcf" : "#ffffff";
+          ctx.stroke();
+
+          // label (scale with bubble size; hide if too small)
+          const fontPx = Math.max(9, Math.min(13, b.r * 0.42));
+          const show = (b.r * 2) >= (fontPx * 4.2);
+          if (show) {
+            ctx.fillStyle = "#000000";
+            ctx.font = `900 ${fontPx}px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial`;
+            ctx.fillText(b.label, b.x, b.y);
+          }
+        }
+      }
+
+      function attachBubbleHover(state) {
+        const canvas = els.bundleCanvas;
+        const tip = els.bundleTip;
+        if (!canvas || !tip) return;
+
+        const onMove = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+          const x = (e.clientX - rect.left) * dpr;
+          const y = (e.clientY - rect.top) * dpr;
+
+          let hit = null;
+          for (const b of state.bubbles) {
+            const dx = x - b.x;
+            const dy = y - b.y;
+            if ((dx * dx + dy * dy) <= (b.r * b.r)) { hit = b; break; }
+          }
+          if (!hit) {
+            tip.style.display = "none";
+            return;
+          }
+          tip.style.display = "block";
+          tip.style.left = Math.min(rect.width - 10, Math.max(10, (e.clientX - rect.left) + 12)) + "px";
+          tip.style.top = Math.min(rect.height - 10, Math.max(10, (e.clientY - rect.top) + 12)) + "px";
+          tip.innerHTML = `
+            <div class="mono" style="color:var(--text);font-weight:900">${escapeHtml(hit.wallet)}</div>
+            <div class="muted" style="margin-top:6px">Amount: <strong>${escapeHtml(fmtTokenQty(hit.amount))}</strong></div>
+            <div class="muted">Supply: <strong>${escapeHtml(fmtHolderPct(hit.pct))}</strong></div>
+          `;
+        };
+        canvas.onmousemove = onMove;
+        canvas.onmouseleave = () => { tip.style.display = "none"; };
+      }
+
+      async function fetchEnhancedTxs(signatures) {
+        const endpoint = `https://api.helius.xyz/v0/transactions/?api-key=${encodeURIComponent(HELIUS_API_KEY)}`;
+        const out = [];
+        for (const batch of chunk(signatures, 10)) {
+          try {
+            const res = await fetch(endpoint, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ transactions: batch }),
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) continue;
+            if (Array.isArray(data)) out.push(...data);
+          } catch { /* ignore */ }
+        }
+        return out;
+      }
+
+      async function renderBundleDetector(ca) {
+        if (!els.bundleSummary || !els.bundleRisk || !els.bundleTbody) return;
+
+        els.bundleSummary.textContent = "Scanning…";
+        els.bundleRisk.textContent = "—";
+        els.bundleRisk.classList.remove("low", "mod", "high");
+        els.bundleTbody.innerHTML = '<tr><td colspan="6" class="muted">Scanning…</td></tr>';
+
+        let supplyUi = null;
+        try {
+          const supply = await heliusRpc("getTokenSupply", [ca]);
+          supplyUi = num(supply?.value?.uiAmount) ?? null;
+        } catch { /* ignore */ }
+        if (!supplyUi || supplyUi <= 0) supplyUi = null;
+
+        const sigs = await heliusRpc("getSignaturesForAddress", [ca, { limit: 100 }]);
+        const sigList = Array.isArray(sigs) ? sigs : [];
+        const signatures = sigList.map(x => x?.signature).filter(Boolean);
+        if (signatures.length === 0) {
+          els.bundleSummary.textContent = "0 bundler wallets detected, holding 0% of supply";
+          els.bundleRisk.textContent = "✓ LOW BUNDLE";
+          els.bundleRisk.classList.add("low");
+          els.bundleTbody.innerHTML = '<tr><td colspan="6" class="muted">No bundlers detected.</td></tr>';
+          drawBubbles({ bubbles: [] });
+          return;
+        }
+
+        const txs = await fetchEnhancedTxs(signatures);
+
+        // Collect buys per wallet and group by slot.
+        const buysByWallet = new Map(); // wallet -> amount
+        const buysBySlot = new Map(); // slot -> Map(wallet->amount)
+        const buyerWallets = new Set();
+
+        const allTransfers = []; // for connected detection
+
+        for (const tx of txs) {
+          const slot = num(tx?.slot) ?? num(tx?.raw?.slot) ?? num(tx?.transaction?.slot) ?? null;
+          const tokenTransfers = Array.isArray(tx?.tokenTransfers) ? tx.tokenTransfers : [];
+          const nativeTransfers = Array.isArray(tx?.nativeTransfers) ? tx.nativeTransfers : [];
+
+          // record transfer edges for connected detection
+          for (const nt of nativeTransfers) {
+            const from = nt?.fromUserAccount || nt?.fromAccount || nt?.from || null;
+            const to = nt?.toUserAccount || nt?.toAccount || nt?.to || null;
+            if (from && to) allTransfers.push({ from, to });
+          }
+          for (const tt of tokenTransfers) {
+            const from = tt?.fromUserAccount || null;
+            const to = tt?.toUserAccount || null;
+            if (from && to) allTransfers.push({ from, to });
+          }
+
+          // buys for this mint
+          const mintTransfers = tokenTransfers.filter(t => (t?.mint || "").toString() === ca);
+          for (const tr of mintTransfers) {
+            const to = tr?.toUserAccount || null;
+            const amt = num(tr?.tokenAmount);
+            if (!to || amt === null || amt <= 0) continue;
+
+            buyerWallets.add(to);
+            buysByWallet.set(to, (buysByWallet.get(to) || 0) + amt);
+
+            if (slot !== null) {
+              if (!buysBySlot.has(slot)) buysBySlot.set(slot, new Map());
+              const m = buysBySlot.get(slot);
+              m.set(to, (m.get(to) || 0) + amt);
+            }
+          }
+        }
+
+        // Type 1: same-block buyers
+        const sameBlockWallets = new Map(); // wallet -> Set(slots)
+        for (const [slot, m] of buysBySlot.entries()) {
+          const wallets = Array.from(m.keys());
+          const uniq = new Set(wallets);
+          if (uniq.size >= 2) {
+            for (const w of uniq) {
+              if (!sameBlockWallets.has(w)) sameBlockWallets.set(w, new Set());
+              sameBlockWallets.get(w).add(slot);
+            }
+          }
+        }
+
+        // Type 2: connected bundlers (wallet-to-wallet transfers where both bought)
+        const connectedWallets = new Set();
+        for (const e of allTransfers) {
+          if (buyerWallets.has(e.from) && buyerWallets.has(e.to)) {
+            connectedWallets.add(e.from);
+            connectedWallets.add(e.to);
+          }
+        }
+
+        // Merge + build rows
+        const wallets = new Set([...sameBlockWallets.keys(), ...connectedWallets.values()]);
+        const rows = [];
+        for (const w of wallets) {
+          const amount = buysByWallet.get(w) || 0;
+          const pct = supplyUi ? (amount / supplyUi) * 100 : null;
+          const inSame = sameBlockWallets.has(w);
+          const inConn = connectedWallets.has(w);
+          const type = inSame && inConn ? "BOTH" : inSame ? "SAME BLOCK" : "CONNECTED";
+          const slots = inSame ? Array.from(sameBlockWallets.get(w)).sort((a,b)=>b-a) : [];
+          rows.push({
+            wallet: w,
+            amount,
+            pct,
+            type,
+            slots,
+            connected: inConn,
+          });
+        }
+
+        rows.sort((a, b) => (b.amount - a.amount));
+
+        const totalPct = supplyUi ? rows.reduce((acc, r) => acc + (r.pct || 0), 0) : null;
+        const bundleCount = rows.length;
+
+        const pctStr = totalPct === null ? "—" : (totalPct < 0.01 && totalPct > 0 ? totalPct.toFixed(4) : totalPct.toFixed(2));
+        els.bundleSummary.textContent = `${bundleCount} bundler wallets detected, holding ${pctStr}% of supply`;
+
+        els.bundleRisk.classList.remove("low", "mod", "high");
+        if (totalPct === null) {
+          els.bundleRisk.textContent = "—";
+        } else if (totalPct > 20) {
+          els.bundleRisk.textContent = "⚠ HIGH BUNDLE RISK";
+          els.bundleRisk.classList.add("high");
+        } else if (totalPct >= 10) {
+          els.bundleRisk.textContent = "⚡ MODERATE BUNDLE";
+          els.bundleRisk.classList.add("mod");
+        } else {
+          els.bundleRisk.textContent = "✓ LOW BUNDLE";
+          els.bundleRisk.classList.add("low");
+        }
+
+        // table
+        if (rows.length === 0) {
+          els.bundleTbody.innerHTML = '<tr><td colspan="6" class="muted">No bundlers detected.</td></tr>';
+        } else {
+          els.bundleTbody.innerHTML = rows.slice(0, 50).map((r, i) => {
+            const pctCell = (r.pct === null) ? "—" : fmtHolderPct(r.pct);
+            const slotCell = r.slots.length ? String(r.slots[0]) : "—";
+            const badgeClass = r.type === "BOTH" ? "both" : (r.type === "CONNECTED" ? "conn" : "same");
+            return `
+              <tr>
+                <td><strong>${i + 1}</strong></td>
+                <td class="mono" title="${escapeAttr(r.wallet)}"><strong>${escapeHtml(shortAddr(r.wallet))}</strong></td>
+                <td><strong>${escapeHtml(fmtTokenQty(r.amount))}</strong></td>
+                <td><strong>${escapeHtml(pctCell)}</strong></td>
+                <td><span class="typeBadge ${badgeClass}">${escapeHtml(r.type)}</span></td>
+                <td><strong>${escapeHtml(slotCell)}</strong></td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        // bubbles
+        const canvas = els.bundleCanvas;
+        if (canvas) {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+          const w = Math.floor(rect.width * dpr);
+          const h = Math.floor(rect.height * dpr);
+
+          const maxAmount = Math.max(1, ...rows.map(r => r.amount));
+          const bubblesIn = rows.slice(0, 40).map((r) => {
+            const minR = 18 * dpr;
+            const maxR = 62 * dpr;
+            const rr = minR + (Math.sqrt(r.amount / maxAmount) * (maxR - minR));
+            return {
+              wallet: r.wallet,
+              label: shortAddr(r.wallet),
+              amount: r.amount,
+              pct: r.pct ?? 0,
+              connected: r.connected,
+              r: rr,
+            };
+          });
+
+          const placed = bubbleLayout(bubblesIn, w, h);
+          const state = { bubbles: placed };
+          drawBubbles(state);
+          attachBubbleHover(state);
+        }
+      }
+
+      els.form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearError();
+        const ca = (els.ca.value || "").trim();
+        clearUI();
+
+        if (!isLikelySolMint(ca)) {
+          setApiStatus("bad", "Invalid address");
+          showError("Invalid CA. Please paste a valid Solana mint (base58, ~32–44 chars).");
+          return;
+        }
+
+        setLoading(true, "Fetching token data…");
+        setApiStatus("warn", "Fetching…");
+
+        try {
+          const { dex, rug, dexErr, rugErr } = await loadToken(ca);
+
+          if (!dex) {
+            setApiStatus("bad", "Not found");
+            const msg = dexErr?.message ? dexErr.message : "Token not found on Dexscreener.";
+            throw new Error(msg);
+          }
+
+          await renderDex(dex, ca);
+          await renderRugOrFallback(rug, rugErr, ca);
+          renderBundleDetector(ca).catch(() => {});
+
+          els.content.style.display = "grid";
+          setApiStatus(rug ? "ok" : "warn", rug ? "Loaded" : "Loaded (Dex only)");
+        } catch (err) {
+          setApiStatus("bad", "Error");
+          showError(err?.message || "Something went wrong.");
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      // Small UX nicety: prefill from querystring ?ca=...
+      (() => {
+        const qs = new URLSearchParams(location.search);
+        const ca = (qs.get("ca") || "").trim();
+        if (ca) {
+          els.ca.value = ca;
+          // Auto-run after paint for snappy UX
+          setTimeout(() => els.form.requestSubmit(), 50);
+        }
+      })();
+    </script>
+  </body>
+</html>
+
